@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>かずのカウンター</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: #f5f4f0;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wrap {
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 560px;
+  }
+  .display {
+    width: 100%;
+    background: #fff;
+    border-radius: 24px;
+    border: 1.5px solid #e0ddd6;
+    padding: 40px 16px;
+    text-align: center;
+  }
+  .num {
+    font-size: clamp(80px, 18vw, 140px);
+    font-weight: 500;
+    line-height: 1;
+    color: #1a1a1a;
+    letter-spacing: -3px;
+    min-height: 1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-label {
+    font-size: clamp(14px, 2.5vw, 18px);
+    color: #888;
+    margin-top: 12px;
+    min-height: 1.4em;
+  }
+  .btns {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+  .btn-add {
+    padding: clamp(16px, 3.5vw, 28px) 4px;
+    font-size: clamp(18px, 3.5vw, 26px);
+    font-weight: 500;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    border-radius: 16px;
+    border: 2.5px solid;
+    cursor: pointer;
+    transition: transform 0.1s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-add:active { transform: scale(0.91); }
+  .b1  { background: #EAF3DE; border-color: #97C459; color: #27500A; }
+  .b2  { background: #E6F1FB; border-color: #85B7EB; color: #0C447C; }
+  .b3  { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; }
+  .b5  { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+  .b10 { background: #FAECE7; border-color: #F0997B; color: #712B13; }
+  .row2 {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .btn-util {
+    flex: 1;
+    padding: clamp(14px, 2.5vw, 20px) 8px;
+    font-size: clamp(15px, 2.5vw, 20px);
+    font-weight: 500;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    border-radius: 14px;
+    border: 1.5px solid #ccc;
+    background: #fff;
+    color: #666;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.1s;
+  }
+  .btn-util:active { background: #f0efe9; }
+  .btn-reset {
+    color: #A32D2D;
+    border-color: #F09595;
+    background: #FCEBEB;
+  }
+  .btn-reset:active { background: #f7c1c1; }
+
+  @media (min-width: 600px) {
+    .wrap { gap: 24px; }
+    .btns { gap: 12px; }
+    .row2 { gap: 12px; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a18; }
+    .display { background: #26261f; border-color: #3a3a30; }
+    .num { color: #f0efe8; }
+    .step-label { color: #888; }
+    .b1  { background: #173404; border-color: #639922; color: #C0DD97; }
+    .b2  { background: #042C53; border-color: #378ADD; color: #B5D4F4; }
+    .b3  { background: #26215C; border-color: #7F77DD; color: #CECBF6; }
+    .b5  { background: #412402; border-color: #BA7517; color: #FAC775; }
+    .b10 { background: #4A1B0C; border-color: #D85A30; color: #F5C4B3; }
+    .btn-util { background: #26261f; border-color: #444; color: #aaa; }
+    .btn-util:active { background: #333; }
+    .btn-reset { color: #F09595; border-color: #A32D2D; background: #501313; }
+    .btn-reset:active { background: #791f1f; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="display">
+    <div class="num" id="num">0</div>
+    <div class="step-label" id="step-label"></div>
+  </div>
+  <div class="btns">
+    <button class="btn-add b1"  onclick="add(1)">＋１</button>
+    <button class="btn-add b2"  onclick="add(2)">＋２</button>
+    <button class="btn-add b3"  onclick="add(3)">＋３</button>
+    <button class="btn-add b5"  onclick="add(5)">＋５</button>
+    <button class="btn-add b10" onclick="add(10)">＋10</button>
+  </div>
+  <div class="row2">
+    <button class="btn-util" onclick="undo()">↩ もどす</button>
+    <button class="btn-util btn-reset" onclick="reset()">リセット</button>
+  </div>
+</div>
+<script>
+  let count = 0;
+  let history = [];
+
+  function add(n) {
+    history.push(count);
+    if (history.length > 50) history.shift();
+    count += n;
+    document.getElementById('num').textContent = count;
+    document.getElementById('step-label').textContent = n + ' ずつ かぞえています';
+  }
+
+  function undo() {
+    if (history.length === 0) return;
+    count = history.pop();
+    document.getElementById('num').textContent = count;
+    if (history.length === 0) document.getElementById('step-label').textContent = '';
+  }
+
+  function reset() {
+    history = [];
+    count = 0;
+    document.getElementById('num').textContent = '0';
+    document.getElementById('step-label').textContent = '';
+  }
+</script>
+</body>
+</html>
